@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>0xkit: open-source non-profit Solana Pay demo</title>
+<meta name="description" content="Non-profit open-source MIT demo for Solana Pay USDC/USDT checkout and encrypted D1 delivery. Do not send real money.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="0xkit: open-source non-profit Solana Pay demo">
+<meta property="og:description" content="Non-profit open-source Solana Pay and Cloudflare D1 reference demo. Do not send real funds.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#030305">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app/storefront.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#store">Skip to store</a>
+    <a class="nav__logo" href="#top"><span class="mark--initial" aria-hidden="true">0</span>0xkit</a>
+    <nav class="nav__links" aria-label="Main">
+      <a class="nav__link" href="#store">Store</a>
+      <a class="nav__link" href="#how">Process</a>
+      <a class="nav__link" href="#faq">FAQ</a>
+    </nav>
+    <div class="nav__actions">
+      <span class="nav__pill"><span class="status-dot" aria-hidden="true"></span><span id="nav-net">Solana Mainnet · USDC / USDT</span></span>
+      <button type="button" id="open-recover-nav" class="btn btn--secondary btn--sm">Recover order</button>
+      <button type="button" id="mobile-menu-btn" class="nav__toggle" aria-expanded="false" aria-label="Open menu">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="demo-banner" role="note" aria-label="Demo warning">
+  <div class="wrap demo-banner__inner">
+    <span><strong>Non-profit open-source demo:</strong> Do not send real money (USDC, USDT, or SOL). Solana transfers are irreversible; maintainers take zero responsibility and cannot refund or recover funds.</span>
+    <a href="terms.html">Read notice</a>
+  </div>
+</div>
+
+<div id="mobile-menu" class="mobile-menu" hidden>
+  <a href="#store" data-close-menu>Store</a>
+  <a href="#how" data-close-menu>Process</a>
+  <a href="#faq" data-close-menu>FAQ</a>
+  <button type="button" id="open-recover-mobile">Recover an order</button>
+</div>
+
+<main id="top">
+  <section class="wrap store-head" aria-labelledby="store-h1">
+    <div class="store-eyebrow">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>Non-Profit Open-Source Demo · MIT License</span>
+    </div>
+    <div class="stack-3">
+      <h1 id="store-h1" class="hero-title">0xkit Solana Pay.<br>Open-source demo.</h1>
+      <p class="t-lead">Non-profit reference architecture on Cloudflare Pages and D1 showing Solana Pay USDC/USDT verification and AES-256-GCM delivery. Do not send real funds.</p>
+      <div class="spec-strip">
+        <span>Non-Profit Demo</span>
+        <span>Do Not Send Money</span>
+        <span>Zero Responsibility</span>
+        <span>MIT Open Source</span>
+      </div>
+    </div>
+
+    <div id="store-toolbar" class="store-toolbar" role="region" aria-label="Catalog filters" hidden>
+      <div class="store-toolbar__top">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10.8 10.8 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <input id="store-search" class="search-input" type="search" placeholder="Search kits or stack tags..." aria-label="Search kits">
+        </div>
+        <div class="filter-pills" role="group" aria-label="Filter by token and stock">
+          <button type="button" class="chip" data-coin="ALL" aria-pressed="true">All coins</button>
+          <button type="button" class="chip" data-coin="USDC" aria-pressed="false">USDC</button>
+          <button type="button" class="chip" data-coin="USDT" aria-pressed="false">USDT</button>
+          <button type="button" class="chip" id="filter-instock" aria-pressed="false">In stock only</button>
+        </div>
+      </div>
+      <div id="store-tags" class="store-toolbar__tags" hidden></div>
+    </div>
+  </section>
+
+  <section class="wrap store-section" id="store" aria-labelledby="catalog-label">
+    <div class="store-meta-bar">
+      <h2 id="catalog-label" class="t-h3">Catalog</h2>
+      <span id="catalog-count" class="t-small muted mono">Loading catalog...</span>
+    </div>
+    <div id="kits-grid" class="kits-grid">
+      <article class="kit-card skeleton" aria-hidden="true"></article>
+      <article class="kit-card skeleton" aria-hidden="true"></article>
+      <article class="kit-card skeleton" aria-hidden="true"></article>
+    </div>
+  </section>
+
+  <section class="band" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="band__head">
+        <h2 id="how-h">How checkout works</h2>
+        <p class="t-lead">No accounts, no tracking cookies, and no public source previews.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-card__num">01 · SELECT</span>
+          <h3 class="t-card">Pick a kit and coin</h3>
+          <p>Select any available kit and create an order in USDC or USDT. Your browser receives a one-time Solana Pay reference and a private recovery key.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-card__num">02 · VERIFY</span>
+          <h3 class="t-card">Scan QR and confirm on-chain</h3>
+          <p>The backend checks the SPL mint, merchant owner, reference key, time window, and exact 6-decimal balance delta against Solana RPC.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-card__num">03 · DOWNLOAD</span>
+          <h3 class="t-card">Decrypt archive immediately</h3>
+          <p>Once confirmed, the transaction signature is locked against replay and your AES-256-GCM encrypted kit downloads via a 15-minute signed token.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="band__head">
+        <h2 id="faq-h">Questions before you buy</h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-row">
+          <h3>Is this a real commercial store?</h3>
+          <p>No. 0xkit is a non-profit open-source MIT technical demo hosted on Cloudflare Pages. Do not send real cryptocurrency to any address shown here.</p>
+        </div>
+        <div class="faq-row">
+          <h3>What happens if someone sends real funds?</h3>
+          <p>Solana transfers are irreversible. Maintainers take zero responsibility for sent funds and cannot issue refunds, reversals, or support.</p>
+        </div>
+        <div class="faq-row">
+          <h3>Which tokens does the verifier support?</h3>
+          <p>The reference verifier checks native SPL USDC and USDT transfers on Solana in 6 decimal places using BigInt balance deltas.</p>
+        </div>
+        <div class="faq-row">
+          <h3>What if a browser closes after creating an order?</h3>
+          <p>Save the order reference and recovery key shown in the checkout modal. Click Recover order anytime to re-verify on-chain and receive a new download link.</p>
+        </div>
+        <div class="faq-row">
+          <h3>Does 0xkit collect emails or IP logs?</h3>
+          <p>No. There are no accounts or analytics scripts, QR codes render locally, and rate limits store salted one-way HMAC hashes rather than raw IPs.</p>
+        </div>
+        <div class="faq-row">
+          <h3>Can I fork and self-host this project?</h3>
+          <p>Yes. The codebase is MIT licensed with zero runtime npm dependencies and deploys to Cloudflare Pages and D1.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <div class="stack-2">
+      <a class="nav__logo" href="#top"><span class="mark--initial" aria-hidden="true">0</span>0xkit</a>
+      <span class="t-small muted">Open-source MIT demo · Non-profit · Do not send real money.</span>
+    </div>
+    <div class="footer__links">
+      <a href="#store">Store</a>
+      <button type="button" id="open-recover-footer" class="footer__link-btn">Recover order</button>
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <span class="muted">&copy; 2026 0xkit</span>
+    </div>
+  </div>
+</footer>
+
+<button type="button" id="resume-order-pill" class="resume-pill" hidden>
+  <span class="status-dot" aria-hidden="true"></span>
+  <span>Resume active Solana Pay order</span>
+</button>
+
+<div id="checkout-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="checkout-tabs" role="tablist" aria-label="Checkout mode">
+        <button type="button" class="checkout-tab" id="tab-pay" role="tab" aria-selected="true" aria-controls="panel-pay">Checkout</button>
+        <button type="button" class="checkout-tab" id="tab-recover" role="tab" aria-selected="false" aria-controls="panel-recover">Recover order</button>
+      </div>
+      <h2 id="modal-title" style="position:absolute;left:-9999px;">Checkout and recovery</h2>
+      <button type="button" id="modal-close-btn" class="modal-close" aria-label="Close checkout">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div id="panel-pay" role="tabpanel" aria-labelledby="tab-pay">
+      <div class="demo-warning">
+        <strong>Warning:</strong> Non-profit open-source demo. Do not send real money. Any crypto transferred on Solana is irreversible and we accept zero responsibility or liability.
+      </div>
+      <form id="order-form" class="form" novalidate>
+        <div id="co-kit-summary" class="kit-summary-box">
+          <div class="stack-2">
+            <strong id="co-kit-name">Select a kit</strong>
+            <span id="co-kit-sub" class="t-small muted"></span>
+          </div>
+          <span id="co-kit-price" class="mono"></span>
+        </div>
+        <div class="field">
+          <label for="co-kit">Kit</label>
+          <select id="co-kit" name="kitId"></select>
+        </div>
+        <div class="field">
+          <span class="t-label">Choose payment token</span>
+          <div class="token-switch">
+            <label class="token-choice"><input type="radio" name="token" value="USDC" checked>USDC (Solana)</label>
+            <label class="token-choice"><input type="radio" name="token" value="USDT">USDT (Solana)</label>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" id="co-create-btn" class="btn btn--primary">Generate Solana Pay order</button>
+        </div>
+        <p class="t-small muted">Demo mode only: do not send real funds. Any transfer is irreversible and non-refundable.</p>
+      </form>
+
+      <div id="co-live" class="stack-4" hidden>
+        <div class="checkout-grid">
+          <div class="stack-3">
+            <div class="qr-frame" id="co-qr"></div>
+            <a id="co-wallet-link" class="btn btn--primary" href="#store">Open Solana wallet</a>
+          </div>
+          <div class="order-meta">
+            <div class="meta-row">
+              <span class="meta-row__label">Exact amount</span>
+              <div class="meta-row__val"><span id="co-amount"></span><span class="t-small muted" id="co-timer"></span></div>
+            </div>
+            <div class="meta-row">
+              <span class="meta-row__label">Merchant wallet</span>
+              <div class="meta-row__val"><span id="co-recipient"></span><button type="button" class="copy-btn" data-copy-target="co-recipient">Copy</button></div>
+            </div>
+            <div class="meta-row">
+              <span class="meta-row__label">Order reference</span>
+              <div class="meta-row__val"><span id="co-ref"></span><button type="button" class="copy-btn" data-copy-target="co-ref">Copy</button></div>
+            </div>
+            <div class="meta-row meta-row--key">
+              <span class="meta-row__label">Order recovery key (save before closing)</span>
+              <div class="meta-row__val"><span id="co-claim"></span><button type="button" class="copy-btn" data-copy-target="co-claim">Copy</button></div>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="co-verify-btn" class="btn btn--secondary">Verify payment</button>
+              <button type="button" id="co-reset-btn" class="btn btn--secondary">Cancel order</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="co-unlock" class="unlock-box" hidden>
+          <strong>Payment verified on Solana</strong>
+          <div id="co-unlock-links" class="btn-row"></div>
+          <pre id="co-unlock-payload" class="unlock-payload" hidden></pre>
+        </div>
+      </div>
+
+      <p class="form__status" id="co-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <div id="panel-recover" role="tabpanel" aria-labelledby="tab-recover" hidden>
+      <form id="recover-form" class="form" novalidate>
+        <p class="t-small muted">Enter the order reference and recovery key shown when you created your order.</p>
+        <div class="field">
+          <label for="rec-ref">Order reference</label>
+          <input id="rec-ref" name="orderRef" type="text" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="rec-claim">Order recovery key</label>
+          <input id="rec-claim" name="claimToken" type="text" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="rec-sig">Transaction signature (optional)</label>
+          <input id="rec-sig" name="txSignature" type="text" autocomplete="off">
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn--primary">Recover download</button>
+        </div>
+        <p class="form__status" id="rec-status" role="status" aria-live="polite"></p>
+      </form>
+      <div id="rec-unlock" class="unlock-box" hidden>
+        <strong>Order ready for download</strong>
+        <div id="rec-unlock-links" class="btn-row"></div>
+        <pre id="rec-unlock-payload" class="unlock-payload" hidden></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="app/storefront.js"></script>
+</body>
+</html>

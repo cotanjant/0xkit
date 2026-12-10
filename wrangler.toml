@@ -1,0 +1,27 @@
+# Public demo deployment config for 0xkit (MIT non-profit open-source demo).
+# If self-hosting, replace `database_id` and `MERCHANT_WALLET` with your own values.
+name = "0xkit"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "zero_x_kit"
+database_id = "e4a39c94-17ad-4c3e-931f-9ab0d4222f88"
+migrations_dir = "migrations"
+
+[vars]
+SOLANA_NETWORK = "mainnet-beta"
+SOLANA_RPC_URL = "https://api.mainnet-beta.solana.com"
+SOLANA_COMMITMENT = "confirmed"
+MERCHANT_WALLET = "797fMEXkqyyUyoZSJ2n8V94XHAnxbsLu6oh74FiUxKsJ"
+USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+USDT_MINT = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+ORDER_TTL_SECONDS = "900"
+ALLOWED_ORIGIN = ""
+
+# Required Cloudflare Pages secrets (uploaded via `wrangler pages secret bulk` or `wrangler pages secret put`):
+# - ADMIN_WALLET_PUBKEY    (Solana Ed25519 wallet pubkey authorized for /dashboard)
+# - SESSION_HMAC_SECRET    (32-byte base64 HMAC key)
+# - DELIVERY_ENC_KEY       (32-byte base64 AES-256-GCM key)
+# - RATE_LIMIT_SALT        (32-byte hex HMAC salt for hashed rate-limit buckets)

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>0xkit: operator dashboard</title>
+<meta name="description" content="Authenticated catalog, stock, encrypted archive, and payment audit console for 0xkit.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#030305">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app/storefront.css">
+<style>
+.dash-main { padding: 36px 0 64px; display: grid; gap: 24px; }
+.dash-gate { max-width: 480px; margin-inline: auto; width: 100%; }
+.dash-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.dash-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.dash-list { display: grid; gap: 14px; }
+.dash-item { padding: 18px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--surface); box-shadow: var(--spec-top); display: grid; gap: 10px; }
+.dash-item__top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.dash-item__meta { font-family: var(--font-mono); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; }
+.dash-inline { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.dash-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; cursor: pointer; }
+.dash-check input { width: 18px; height: 18px; accent-color: #ffffff; }
+.dash-mini { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.outcome-ok { color: var(--ok); }
+.outcome-reject { color: var(--danger); }
+.outcome-warn { color: var(--warn); }
+.outcome-error { color: var(--danger); }
+.wallet-list { display: grid; gap: 10px; }
+@media (max-width: 920px) { .dash-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="../index.html"><span class="mark--initial" aria-hidden="true">0</span>0xkit</a>
+    <div class="nav__actions">
+      <a class="nav__link" href="../index.html">Demo store</a>
+      <button type="button" id="dash-logout" class="btn btn--secondary btn--sm" hidden>Sign out</button>
+    </div>
+  </div>
+</header>
+
+<div class="demo-banner" role="note" aria-label="Demo warning">
+  <div class="wrap demo-banner__inner">
+    <span><strong>Non-profit open-source demo console:</strong> Do not publish paid commercial goods or ask users to send real money.</span>
+    <a href="../terms.html">Read notice</a>
+  </div>
+</div>
+
+<main id="top" class="wrap dash-main">
+  <section id="login-view" class="dash-gate glass-panel" aria-labelledby="login-h">
+    <div class="stack-2">
+      <div class="store-eyebrow"><span class="status-dot" aria-hidden="true"></span><span>Ed25519 Signature Auth</span></div>
+      <h1 id="login-h" class="t-h3">Operator sign in</h1>
+      <p class="t-small muted">Sign a one-time origin-bound challenge with the authorized Solana operator wallet. No passwords, no TOTP, and zero on-chain fee.</p>
+    </div>
+    <div id="wallet-buttons" class="wallet-list"></div>
+    <p class="form__status" id="login-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="dash-view" hidden aria-label="Dashboard workspace" class="stack-6">
+    <div class="dash-head">
+      <div class="checkout-tabs" role="tablist" aria-label="Dashboard sections">
+        <button type="button" class="checkout-tab" id="dtab-kits" role="tab" aria-selected="true">Kits and stock</button>
+        <button type="button" class="checkout-tab" id="dtab-orders" role="tab" aria-selected="false">Orders</button>
+        <button type="button" class="checkout-tab" id="dtab-audits" role="tab" aria-selected="false">Payment audits</button>
+      </div>
+      <span class="t-small muted mono" id="session-meta"></span>
+    </div>
+
+    <div id="dpanel-kits" class="dash-grid">
+      <div class="stack-4">
+        <div class="dash-head">
+          <h2 class="t-h3">Catalog and stock</h2>
+          <button type="button" id="new-kit-btn" class="btn btn--secondary dash-mini">New kit</button>
+        </div>
+        <div id="admin-kits-list" class="dash-list"></div>
+      </div>
+
+      <div class="glass-panel">
+        <h2 class="t-h3" id="kit-form-title">Create kit</h2>
+        <form id="kit-form" class="form" novalidate>
+          <input type="hidden" id="kf-id">
+          <div class="field">
+            <label for="kf-name">Kit name</label>
+            <input id="kf-name" type="text" required>
+          </div>
+          <div class="field">
+            <label for="kf-slug">Slug</label>
+            <input id="kf-slug" type="text" pattern="[a-z0-9-]{3,64}" required>
+          </div>
+          <div class="field">
+            <label for="kf-version">Version</label>
+            <input id="kf-version" type="text" value="1.0.0" required>
+          </div>
+          <div class="field">
+            <label for="kf-summary">Summary (plain description, no code)</label>
+            <textarea id="kf-summary" required></textarea>
+          </div>
+          <div class="field">
+            <label for="kf-tags">Stack tags (comma separated)</label>
+            <input id="kf-tags" type="text" placeholder="Cloudflare Workers, D1 SQL, Web Crypto">
+          </div>
+          <div class="field">
+            <label for="kf-price">Price in USDC / USDT</label>
+            <input id="kf-price" type="text" inputmode="decimal" value="79" required>
+          </div>
+          <div class="dash-inline">
+            <label class="dash-check"><input type="checkbox" id="kf-usdc" checked>Accept USDC</label>
+            <label class="dash-check"><input type="checkbox" id="kf-usdt" checked>Accept USDT</label>
+            <label class="dash-check"><input type="checkbox" id="kf-active" checked>Active in storefront</label>
+          </div>
+          <div class="dash-inline">
+            <div class="field" style="flex:1">
+              <label for="kf-stock">Stock count</label>
+              <input id="kf-stock" type="number" min="0" step="1" value="25">
+            </div>
+            <label class="dash-check"><input type="checkbox" id="kf-unlimited">Unlimited stock</label>
+          </div>
+          <div class="field">
+            <label for="kf-mode">Delivery mode</label>
+            <select id="kf-mode">
+              <option value="payload">Encrypted delivery note</option>
+              <option value="archive">Encrypted D1 archive</option>
+              <option value="both">Both archive and note</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="kf-payload">Encrypted delivery payload (download link, checksum, or release note)</label>
+            <textarea id="kf-payload"></textarea>
+          </div>
+          <div class="field">
+            <label for="kf-license">License and no-refund note</label>
+            <input id="kf-license" type="text" value="Single buyer license, delivered as-is, all sales final.">
+          </div>
+          <div class="btn-row">
+            <button type="submit" id="kf-save" class="btn btn--primary">Save kit</button>
+            <button type="button" id="kf-cancel" class="btn btn--secondary" hidden>Cancel edit</button>
+          </div>
+          <p class="form__status" id="kf-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div id="archive-box" class="stack-3" hidden style="border-top:1px solid var(--border);padding-top:16px;">
+          <h3 class="t-card">Encrypted D1 archive (max 4 MB)</h3>
+          <p class="t-small muted" id="archive-info">No archive uploaded.</p>
+          <div class="field">
+            <label for="kf-archive">Select .zip or .tar.gz file</label>
+            <input id="kf-archive" type="file" accept=".zip,.tar.gz,.tgz">
+          </div>
+          <div class="btn-row">
+            <button type="button" id="archive-upload-btn" class="btn btn--primary dash-mini">Encrypt and upload archive</button>
+            <button type="button" id="archive-clear-btn" class="btn btn--secondary dash-mini">Remove archive</button>
+          </div>
+          <p class="form__status" id="archive-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="dpanel-orders" hidden class="stack-4">
+      <div class="dash-head">
+        <h2 class="t-h3">Recent orders</h2>
+        <button type="button" id="refresh-orders" class="btn btn--secondary dash-mini">Refresh orders</button>
+      </div>
+      <div id="admin-orders-list" class="dash-list"></div>
+    </div>
+
+    <div id="dpanel-audits" hidden class="stack-4">
+      <div class="dash-head">
+        <h2 class="t-h3">Payment and auth audit log</h2>
+        <div class="dash-inline">
+          <select id="audit-filter" aria-label="Filter audit outcome" style="min-height:38px;padding:4px 10px;background:var(--bg-input);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--r-sm);">
+            <option value="">All outcomes</option>
+            <option value="reject">Rejected only</option>
+            <option value="warn">Warnings only</option>
+            <option value="ok">Passed only</option>
+            <option value="error">Errors only</option>
+          </select>
+          <button type="button" id="refresh-audits" class="btn btn--secondary dash-mini">Refresh log</button>
+        </div>
+      </div>
+      <div id="admin-audits-list" class="dash-list"></div>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="../app/dashboard.js"></script>
+</body>
+</html>

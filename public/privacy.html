@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>0xkit: anonymous privacy policy</title>
+<meta name="description" content="Zero personal data collection, local QR rendering, and hashed ephemeral rate limiting on 0xkit.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#030305">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app/storefront.css">
+<style>
+.legal-wrap { padding: 48px 0 64px; display: grid; gap: 18px; max-width: 72ch; }
+.legal-card { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--spec-top); border-radius: var(--r-lg); padding: 22px; display: grid; gap: 8px; }
+.legal-card p { margin: 0; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="index.html"><span class="mark--initial" aria-hidden="true">0</span>0xkit</a>
+    <nav class="nav__links" aria-label="Main">
+      <a class="nav__link" href="index.html#store">Store</a>
+      <a class="nav__link" href="privacy.html" aria-current="page">Privacy</a>
+      <a class="nav__link" href="terms.html">Terms</a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary btn--sm" href="index.html#store">Back to demo</a>
+    </div>
+  </div>
+</header>
+
+<div class="demo-banner" role="note" aria-label="Demo warning">
+  <div class="wrap demo-banner__inner">
+    <span><strong>Non-profit open-source demo:</strong> Do not send real money (USDC, USDT, or SOL). Transfers are irreversible and maintainers accept zero responsibility.</span>
+    <a href="terms.html">Read notice</a>
+  </div>
+</div>
+
+<main id="top" class="wrap legal-wrap">
+  <div class="stack-2">
+    <h1>Privacy policy</h1>
+    <p class="t-lead">0xkit is a non-profit open-source demo that collects no buyer accounts, email addresses, tracking cookies, or raw IP addresses.</p>
+  </div>
+  <section class="legal-card">
+    <h2 class="t-card">Data we do not collect</h2>
+    <p>Checkout requires no name, email, billing address, or user registration. Storefront pages load zero third-party analytics scripts and render Solana Pay QR codes locally in your browser.</p>
+  </section>
+  <section class="legal-card">
+    <h2 class="t-card">Rate limiting without IP logs</h2>
+    <p>To prevent brute-force and order-spam abuse, requests are checked against short-lived D1 buckets keyed by a salted HMAC-SHA256 digest of the time window and request origin. Raw IP addresses are never written to D1 tables or audit records.</p>
+  </section>
+  <section class="legal-card">
+    <h2 class="t-card">Public Solana ledger</h2>
+    <p>Solana USDC and USDT transfers are settled on a public blockchain. The order reference public key, token amount, and transaction signature are visible on-chain, while your off-chain order recovery key stays private.</p>
+  </section>
+</main>
+</body>
+</html>

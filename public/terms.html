@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>0xkit: demo notice and zero-responsibility terms</title>
+<meta name="description" content="Non-profit open-source MIT demo notice, do-not-send-money warning, and zero-liability disclaimer for 0xkit.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#030305">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app/storefront.css">
+<style>
+.legal-wrap { padding: 48px 0 64px; display: grid; gap: 18px; max-width: 72ch; }
+.legal-card { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--spec-top); border-radius: var(--r-lg); padding: 22px; display: grid; gap: 8px; }
+.legal-card p { margin: 0; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="index.html"><span class="mark--initial" aria-hidden="true">0</span>0xkit</a>
+    <nav class="nav__links" aria-label="Main">
+      <a class="nav__link" href="index.html#store">Store</a>
+      <a class="nav__link" href="privacy.html">Privacy</a>
+      <a class="nav__link" href="terms.html" aria-current="page">Terms</a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary btn--sm" href="index.html#store">Back to demo</a>
+    </div>
+  </div>
+</header>
+
+<div class="demo-banner" role="note" aria-label="Demo warning">
+  <div class="wrap demo-banner__inner">
+    <span><strong>Non-profit open-source demo:</strong> Do not send real money (USDC, USDT, or SOL). Transfers are irreversible and maintainers accept zero responsibility.</span>
+  </div>
+</div>
+
+<main id="top" class="wrap legal-wrap">
+  <div class="stack-2">
+    <h1>Demo notice and terms</h1>
+    <p class="t-lead">0xkit is a non-profit open-source technical demonstration under the MIT License. It is not a commercial storefront.</p>
+  </div>
+  <section class="legal-card">
+    <h2 class="t-card">Do not send real money</h2>
+    <p>Do not send real USDC, USDT, SOL, or any other digital asset to any address displayed in this demo. Cryptocurrency transactions on Solana are irreversible once broadcast and confirmed.</p>
+  </section>
+  <section class="legal-card">
+    <h2 class="t-card">Zero responsibility and no refunds</h2>
+    <p>If you choose to send funds to any wallet or QR code shown on this site, you do so entirely at your own risk. The project authors, contributors, and maintainers take zero responsibility for lost funds and cannot refund, reverse, recover, or compensate any transfer.</p>
+  </section>
+  <section class="legal-card">
+    <h2 class="t-card">Open-source MIT software, provided as-is</h2>
+    <p>All code in the 0xkit repository is provided as-is and as-available under the MIT License without warranty of any kind, express or implied. Anyone self-hosting or modifying this software is solely responsible for their own deployment, legal compliance, and wallet security.</p>
+  </section>
+</main>
+</body>
+</html>

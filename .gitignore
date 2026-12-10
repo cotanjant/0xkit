@@ -1,0 +1,11 @@
+.agents/
+.taste-skill/
+.wrangler/
+node_modules/
+shots/
+skills-lock.json
+.dev.vars
+.env
+.env.*
+*.log
+.DS_Store
